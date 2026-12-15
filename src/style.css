@@ -17,6 +17,7 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
   --font-body: 'DM Sans', system-ui, sans-serif;
+  --app-height: 100dvh;
   color-scheme: dark;
 }
 
@@ -29,7 +30,7 @@
 html,
 body {
   margin: 0;
-  min-height: 100%;
+  min-height: var(--app-height);
 }
 
 body {
@@ -74,7 +75,7 @@ button {
     max(0.85rem, var(--safe-top))
     1.1rem
     max(1.25rem, var(--safe-bottom));
-  min-height: 100dvh;
+  min-height: var(--app-height);
   display: flex;
   flex-direction: column;
 }
@@ -224,10 +225,11 @@ button {
 
 /* Transfer sheet */
 .sheet {
+  inset: 0;
   width: 100%;
   max-width: none;
-  height: 100dvh;
-  max-height: 100dvh;
+  height: var(--app-height);
+  max-height: var(--app-height);
   margin: 0;
   padding: 0;
   border: 0;

@@ -1,5 +1,5 @@
 import './style.css'
-import { brand, wallets } from './brand'
+import { brand, wallets, type Wallet } from './brand'
 
 const hub = document.querySelector<HTMLElement>('#hub')
 const sheet = document.querySelector<HTMLDialogElement>('#pay-sheet')
@@ -16,6 +16,11 @@ const aliasValue = document.querySelector<HTMLElement>('#alias-value')
 const aliasTitular = document.querySelector<HTMLElement>('#alias-titular')
 const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
 
+const MP_WEB = 'https://www.mercadopago.com.ar'
+const MP_SCHEME = 'mercadopago://'
+const MP_ANDROID_INTENT =
+  'intent://#Intent;scheme=mercadopago;package=com.mercadopago.wallet;S.browser_fallback_url=https%3A%2F%2Fwww.mercadopago.com.ar;end'
+
 if (logo) logo.src = brand.logo
 if (favicon) favicon.href = brand.favicon
 if (igLink) igLink.href = brand.links.instagram
@@ -24,6 +29,16 @@ if (aliasValue) aliasValue.textContent = brand.alias
 if (aliasTitular) aliasTitular.textContent = brand.titular
 
 document.title = brand.name
+
+function setAppHeight() {
+  const height = window.visualViewport?.height ?? window.innerHeight
+  document.documentElement.style.setProperty('--app-height', `${Math.round(height)}px`)
+}
+
+setAppHeight()
+window.addEventListener('resize', setAppHeight)
+window.visualViewport?.addEventListener('resize', setAppHeight)
+window.visualViewport?.addEventListener('scroll', setAppHeight)
 
 async function copyAlias(): Promise<boolean> {
   try {
@@ -82,6 +97,7 @@ async function handleCopy() {
 
 function openSheet() {
   if (!sheet) return
+  setAppHeight()
   sheet.showModal()
   hub?.setAttribute('aria-hidden', 'true')
   closePay?.focus()
@@ -94,6 +110,31 @@ function closeSheet() {
   openPay?.focus()
 }
 
+function openMercadoPago() {
+  const ua = navigator.userAgent
+  if (/Android/i.test(ua)) {
+    window.location.href = MP_ANDROID_INTENT
+    return
+  }
+
+  const start = Date.now()
+  window.location.href = MP_SCHEME
+  window.setTimeout(() => {
+    // If the custom scheme did not background the page, fall back to web.
+    if (document.visibilityState === 'visible' && Date.now() - start < 2500) {
+      window.location.href = MP_WEB
+    }
+  }, 900)
+}
+
+function openWallet(wallet: Wallet) {
+  if (wallet.id === 'mercadopago') {
+    openMercadoPago()
+    return
+  }
+  window.location.href = wallet.href
+}
+
 function renderWallets() {
   if (!walletList) return
   const base = import.meta.env.BASE_URL
@@ -104,7 +145,6 @@ function renderWallets() {
       a.className = 'wallet'
       a.href = wallet.href
       a.rel = 'noopener'
-      a.target = '_blank'
       a.dataset.wallet = wallet.id
 
       const img = document.createElement('img')
@@ -125,7 +165,7 @@ function renderWallets() {
         showToast('Alias copiado · abriendo app…')
         // Small delay so clipboard write lands before app switch on mobile
         window.setTimeout(() => {
-          window.location.href = wallet.href
+          openWallet(wallet)
         }, 80)
       })
 

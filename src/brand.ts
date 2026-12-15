@@ -21,7 +21,7 @@ export const wallets: Wallet[] = [
   {
     id: 'mercadopago',
     name: 'Mercado Pago',
-    href: 'https://852u.adj.st/?adj_t=22ptt0yf&adj_deep_link=mercadopago%3A%2F%2F&adj_fallback=https%3A%2F%2Fwww.mercadopago.com.ar',
+    href: 'https://www.mercadopago.com.ar',
   },
   {
     id: 'modo',
